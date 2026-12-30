@@ -276,9 +276,9 @@ class MainActivity : AppCompatActivity() {
             else
                 showLauncherSelector(Constants.REQUEST_CODE_LAUNCHER_SELECTOR)
         }
-        viewModel.checkForMessages.observe(this) {
-            checkForMessages()
-        }
+        // MyLauncher: upstream's scheduled prompts (daily wallpaper, review, rate, share,
+        // new year greetings) are not shown, so checkForMessages() is never called.
+        viewModel.checkForMessages.observe(this) {}
         viewModel.showDialog.observe(this) {
             when (it) {
                 Constants.Dialog.ABOUT -> {

@@ -78,7 +78,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         checkAdminPermission()
 
         binding.homeAppsNum.text = prefs.homeAppsNum.toString()
-        populateProMessage()
+        // MyLauncher: no Pro Launcher popup; populateProMessage() is not called.
         populateKeyboardText()
         populateScreenTimeOnOff()
         populateLockSettings()

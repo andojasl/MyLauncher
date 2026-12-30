@@ -70,6 +70,7 @@
 
                 <TextView
                     android:id="@+id/moreFeatures"
+                    android:visibility="gone"
                     style="@style/TextSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -80,6 +81,7 @@
 
                 <TextView
                     android:id="@+id/aboutOlauncher"
+                    android:visibility="gone"
                     style="@style/TextSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -556,6 +558,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
@@ -615,6 +618,7 @@
 
             <TextView
                 android:id="@+id/footer"
+                android:visibility="gone"
                 style="@style/TextSmall"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
