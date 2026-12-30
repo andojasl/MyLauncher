@@ -7,9 +7,9 @@
 
     <fragment
         android:id="@+id/mainFragment"
-        android:name="app.olauncher.ui.HomeFragment"
+        android:name="app.olauncher.pages.PagerFragment"
         android:label="main_fragment"
-        tools:layout="@layout/fragment_home">
+        tools:layout="@layout/fragment_pager">
         <action
             android:id="@+id/action_mainFragment_to_appListFragment"
             app:destination="@id/appListFragment"

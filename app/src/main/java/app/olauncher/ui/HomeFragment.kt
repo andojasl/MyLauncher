@@ -47,6 +47,8 @@ import app.olauncher.helper.setPlainWallpaperByTheme
 import app.olauncher.helper.showToast
 import app.olauncher.listener.OnSwipeTouchListener
 import app.olauncher.listener.ViewSwipeTouchListener
+import app.olauncher.pages.Page
+import app.olauncher.pages.PagerFragment
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -542,6 +544,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     }
 
     private fun openSwipeRightApp() {
+        if ((parentFragment as? PagerFragment)?.showPage(Page.WIDGETS) == true) return
         if (!prefs.swipeRightEnabled) return
         launchAppOrShortcut(
             appName = prefs.appNameSwipeRight,

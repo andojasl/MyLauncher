@@ -109,6 +109,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.appInfo -> openAppInfo(requireContext(), Process.myUserHandle(), BuildConfig.APPLICATION_ID)
             R.id.setLauncher -> viewModel.resetLauncherLiveData.call()
             R.id.toggleLock -> toggleLockMode()
+            R.id.widgetsPage -> toggleWidgetsPage()
             // Home button for recents feature disabled
             // R.id.homeButtonRecents -> toggleHomeButtonRecents()
             R.id.autoShowKeyboard -> toggleKeyboardText()
@@ -178,7 +179,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         // Each settings row has a label followed by a clickable value in both orientations.
         for (value in listOf(
             homeAppsNum, dateTime, alignment, screenTimeOnOff, autoShowKeyboard, dailyWallpaper,
-            statusBar, appThemeText, boldFont, textSizeValue, swipeLeftApp, swipeRightApp, toggleLock
+            statusBar, appThemeText, boldFont, textSizeValue, swipeLeftApp, swipeRightApp, toggleLock,
+            widgetsPage
         )) {
             val label = (value.parent as? ViewGroup)?.getChildAt(0) as? TextView ?: continue
             if (!label.isClickable) label.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -198,6 +200,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.moreFeatures.setOnClickListener(this)
         binding.autoShowKeyboard.setOnClickListener(this)
         binding.toggleLock.setOnClickListener(this)
+        binding.widgetsPage.setOnClickListener(this)
         // Home button for recents feature disabled
         // binding.homeButtonRecents.setOnClickListener(this)
         binding.homeAppsNum.setOnClickListener(this)
@@ -665,6 +668,23 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             binding.swipeLeftApp.setTextColor(requireContext().getColorFromAttr(R.attr.primaryColorTrans50))
         if (!prefs.swipeRightEnabled)
             binding.swipeRightApp.setTextColor(requireContext().getColorFromAttr(R.attr.primaryColorTrans50))
+        populateWidgetsPage()
+    }
+
+    private fun toggleWidgetsPage() {
+        prefs.widgetsPageEnabled = !prefs.widgetsPageEnabled
+        populateWidgetsPage()
+    }
+
+    // While the Widgets page is on, swipe right opens it, so the swipe right app row is greyed and locked.
+    // The chosen app and its enabled flag are kept for when the page is turned off.
+    private fun populateWidgetsPage() {
+        val on = prefs.widgetsPageEnabled
+        binding.widgetsPage.text = getString(if (on) R.string.on else R.string.off)
+        binding.swipeRightApp.isEnabled = !on
+        binding.swipeRightApp.text = if (on) getString(R.string.swipe_right_widgets) else prefs.appNameSwipeRight
+        val color = if (on || !prefs.swipeRightEnabled) R.attr.primaryColorTrans50 else R.attr.primaryColor
+        binding.swipeRightApp.setTextColor(requireContext().getColorFromAttr(color))
     }
 
 //    private fun populateDigitalWellbeing() {
