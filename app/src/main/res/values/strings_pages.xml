@@ -2,5 +2,4 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="widgets_page">Widgets page</string>
     <string name="swipe_right_widgets">Opens Widgets page</string>
-    <string name="widgets_empty">Widgets will show here</string>
 </resources>
