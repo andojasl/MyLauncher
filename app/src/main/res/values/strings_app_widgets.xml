@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="widgets_add_app_widget">App widget</string>
+    <string name="widgets_add_widget">Add widget</string>
+    <string name="widgets_no_providers">No widgets installed</string>
+    <string name="widgets_add_failed">This widget could not be added</string>
+</resources>

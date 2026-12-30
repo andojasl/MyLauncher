@@ -9,7 +9,7 @@
     <string name="widgets_taller">Taller</string>
     <string name="widgets_settings">Settings</string>
     <string name="widgets_unavailable">Unavailable</string>
-    <string name="widgets_empty_hint">Long press or tap here to add a panel</string>
+    <string name="widgets_empty_hint">Long press or tap here to add a panel or widget</string>
     <string name="widgets_remove_note">Remove this note?</string>
     <string name="panel_quick_note">Quick note</string>
     <string name="panel_quick_note_hint">Note</string>

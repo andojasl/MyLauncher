@@ -25,6 +25,10 @@ class WidgetItemStore private constructor(context: Context) {
     private val handler = Handler(Looper.getMainLooper())
     private val pendingSave = Runnable { save() }
 
+    /** True when the file existed but could not be read, so items started empty. */
+    var loadFailed = false
+        private set
+
     var items: List<WidgetItem> = load()
         private set
 
@@ -80,6 +84,7 @@ class WidgetItemStore private constructor(context: Context) {
         }
         val decoded = bytes?.let { WidgetItemsCodec.decode(it.toString(Charsets.UTF_8)) }
         if (decoded != null) return decoded
+        loadFailed = true
         Log.w(TAG, "$FILE_NAME is unreadable, keeping a copy as $CORRUPT_FILE_NAME and starting empty")
         try {
             File(filesDir, CORRUPT_FILE_NAME).writeBytes(bytes ?: file.baseFile.readBytes())

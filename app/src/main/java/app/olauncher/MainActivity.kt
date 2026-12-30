@@ -49,6 +49,7 @@ import app.olauncher.helper.showLauncherSelector
 import app.olauncher.helper.showMessageDialog
 import app.olauncher.helper.showToast
 import app.olauncher.helper.usesDarkTheme
+import app.olauncher.widgets.hosted.WidgetAddFlow
 import java.util.Calendar
 
 class MainActivity : AppCompatActivity() {
@@ -455,6 +456,8 @@ class MainActivity : AppCompatActivity() {
                 if (resultCode == Activity.RESULT_OK)
                     resetLauncherViaFakeActivity()
             }
+
+            else -> WidgetAddFlow.onActivityResult(this, requestCode, resultCode)
         }
     }
 }
