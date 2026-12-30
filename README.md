@@ -4,6 +4,57 @@ MyLauncher is a modified fork of [Olauncher](https://github.com/tanujnotes/Olaun
 
 Forked from upstream `master` at commit `abef86ab39bfb0007515d54f712402dad44eb42b`. The applicationId is `app.mylauncher` (`app.mylauncher.debug` for debug builds), so it installs next to Olauncher. The Kotlin package and namespace are still `app.olauncher`.
 
+## Build and install
+
+Requirements: JDK 17 and the Android SDK (platform 36). No Google Play services are needed at build time or run time.
+
+```sh
+./gradlew assembleDebug                       # app/build/outputs/apk/debug/app-debug.apk
+./gradlew lintDebug testDebugUnitTest         # the checks every change must pass
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+On the phone, enable USB debugging, install with adb as above, then press Home and pick MyLauncher, or set it under Settings > Apps > Default apps > Home app. `adb shell cmd package set-home-activity app.mylauncher.debug/app.olauncher.MainActivity` does the same from the computer.
+
+Lint runs against `app/lint-baseline.xml`, which records the 31 errors upstream already had at the fork point. New issues still fail the build. Do not regenerate the baseline to hide them.
+
+## Where things live
+
+| Package | Contents |
+| --- | --- |
+| `app.olauncher.pages` | The pager: `Page` (ordered page list), `PagesAdapter`, `PagerFragment` |
+| `app.olauncher.widgets` | `WidgetsFragment` (the Widgets page and edit mode), `WidgetItemStore` (persistence) |
+| `app.olauncher.widgets.model` | Pure Kotlin model, JSON codec, sizing, add flow and reconcile logic, all unit tested |
+| `app.olauncher.widgets.panels` | The `Panel` interface, the `Panels` registry and the built-in panels |
+| `app.olauncher.widgets.hosted` | `AppWidgetHost` wrapper, host view, widget picker and add flow |
+
+The Widgets page items are stored in `files/widget_items.json` inside the app's data directory.
+
+## Adding a page
+
+Pages come from the `Page` enum in `app/src/main/java/app/olauncher/pages/Page.kt`. Declaration order is the on-screen order, left to right, and `Page.DEFAULT` (Home) is where the launcher lands.
+
+1. Write a `Fragment` for the page (extend `app.olauncher.ui.BaseFragment`).
+2. Add one entry to `Page`, for example `NEWS({ true }, ::NewsFragment)`. The first argument decides when the page is shown; add a field to `PageSettings` and a pref if it needs an on/off setting.
+3. Never reorder or rename existing entries without thought: `itemId` is the ordinal and is used to match restored fragments.
+
+The pager only takes drags while a page other than Home is showing, so Home keeps all its upstream gestures. A page to the right of Home would need its own way in, like the left to right swipe that `HomeFragment.openSwipeRightApp` turns into `showPage(Page.WIDGETS)`.
+
+## Adding a panel
+
+A panel is one class plus one line in the registry.
+
+1. Create an `object` implementing `app.olauncher.widgets.panels.Panel` next to `QuickNotePanel.kt`:
+   - `id`: stored in the saved file, so never rename it.
+   - `title`: string resource shown in the Add menu and edit mode.
+   - `defaultHeightDp`, and optionally `minHeightDp`.
+   - `createView(context, settings)`: build the view. Read saved values with `settings["key"]` and save changes with `settings.put("key", value)`; saves are batched.
+   - Optional: `hasSettings` and `showSettings(...)` for a settings action in edit mode, and `confirmRemoval(...)` to ask before removal.
+2. Add it to `Panels.all` in `Panels.kt`.
+3. Put strings in `res/values/strings_widgets.xml`. Panels must not add permissions or network access.
+
+Register any broadcast receiver in the view's `onAttachedToWindow` and unregister it in `onDetachedFromWindow`, as `DateBatteryPanel` does.
+
 The original Olauncher README follows.
 
 ---
