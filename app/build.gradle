@@ -20,8 +20,8 @@ android {
         applicationId launcherAppId
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 117
-        versionName "v6.11.5"
+        versionCode 1
+        versionName "v1.0.0"
 
         resourceConfigurations += ["en", "ar", "cs", "da", "de", "el", "es-rES", "es-rUS", "fa", "fi", "fr", "iw", "hi", "hr", "hu", "in", "it", "ja", "ko", "nb", "nl", "pl", "pt-rBR", "ro", "ru-rRU", "sv", "th", "tr", "uk", "ur", "vi", "zh", "zh-rTW"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -29,8 +29,24 @@ android {
         resValue "string", "accessibility_package_names", "${launcherAppId}.debug, ${launcherAppId}"
     }
 
+    // Release signing comes from ~/.gradle/gradle.properties, never from the repo.
+    // Without those properties the release APK is built unsigned, as upstream.
+    signingConfigs {
+        if (project.hasProperty("MYLAUNCHER_STORE_FILE")) {
+            release {
+                storeFile file(MYLAUNCHER_STORE_FILE)
+                storePassword MYLAUNCHER_STORE_PASSWORD
+                keyAlias MYLAUNCHER_KEY_ALIAS
+                keyPassword MYLAUNCHER_KEY_PASSWORD
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (project.hasProperty("MYLAUNCHER_STORE_FILE")) {
+                signingConfig signingConfigs.release
+            }
             debuggable false
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

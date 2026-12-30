@@ -16,6 +16,20 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 On the phone, enable USB debugging, install with adb as above, then press Home and pick MyLauncher, or set it under Settings > Apps > Default apps > Home app. `adb shell cmd package set-home-activity app.mylauncher.debug/app.olauncher.MainActivity` does the same from the computer.
 
+### Release and Obtainium
+
+Signed release builds install as `app.mylauncher`, next to the debug build. The signing key is kept outside the repo; `app/build.gradle` reads it from `~/.gradle/gradle.properties` (`MYLAUNCHER_STORE_FILE`, `MYLAUNCHER_STORE_PASSWORD`, `MYLAUNCHER_KEY_ALIAS`, `MYLAUNCHER_KEY_PASSWORD`). Without those properties the release APK is built unsigned. Every release must be signed with the same key, or Android refuses the update.
+
+To publish a release, bump `versionCode` and `versionName` in `app/build.gradle`, then:
+
+```sh
+./gradlew lintDebug testDebugUnitTest assembleRelease
+cp app/build/outputs/apk/release/app-release.apk MyLauncher-vX.Y.Z.apk
+gh release create vX.Y.Z MyLauncher-vX.Y.Z.apk --title vX.Y.Z
+```
+
+The tag must equal `versionName`, because Obtainium compares the two. In Obtainium, add the GitHub repository URL.
+
 Lint runs against `app/lint-baseline.xml`, which records the 31 errors upstream already had at the fork point. New issues still fail the build. Do not regenerate the baseline to hide them.
 
 ## Where things live
