@@ -1,6 +1,9 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 
+// The fork's applicationId lives here only; debug builds append ".debug".
+def launcherAppId = "app.mylauncher"
+
 android {
     compileSdk 36
 
@@ -14,7 +17,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "app.olauncher"
+        applicationId launcherAppId
         minSdkVersion 24
         targetSdkVersion 36
         versionCode 117
@@ -22,6 +25,8 @@ android {
 
         resourceConfigurations += ["en", "ar", "cs", "da", "de", "el", "es-rES", "es-rUS", "fa", "fi", "fr", "iw", "hi", "hr", "hu", "in", "it", "ja", "ko", "nb", "nl", "pl", "pt-rBR", "ro", "ru-rRU", "sv", "th", "tr", "uk", "ur", "vi", "zh", "zh-rTW"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Read by the accessibility service config, which cannot see Gradle values directly.
+        resValue "string", "accessibility_package_names", "${launcherAppId}.debug, ${launcherAppId}"
     }
 
     buildTypes {
@@ -44,6 +49,10 @@ android {
     dependenciesInfo {
         includeInApk = false
         includeInBundle = true
+    }
+    lint {
+        // Upstream errors at the fork point; new errors still fail lint.
+        baseline = file("lint-baseline.xml")
     }
     namespace 'app.olauncher'
 }

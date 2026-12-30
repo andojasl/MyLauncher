@@ -1,3 +1,13 @@
+# MyLauncher
+
+MyLauncher is a modified fork of [Olauncher](https://github.com/tanujnotes/Olauncher) by Tanuj, licensed under GPL-3.0 like the original. It adds a swipeable Widgets page to the left of the home screen.
+
+Forked from upstream `master` at commit `abef86ab39bfb0007515d54f712402dad44eb42b`. The applicationId is `app.mylauncher` (`app.mylauncher.debug` for debug builds), so it installs next to Olauncher. The Kotlin package and namespace are still `app.olauncher`.
+
+The original Olauncher README follows.
+
+---
+
 ![Olauncher](https://repository-images.githubusercontent.com/278638069/db0acb80-661b-11eb-803e-926cae5dccb4)
 
 

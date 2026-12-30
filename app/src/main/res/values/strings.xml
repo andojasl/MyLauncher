@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Olauncher</string>
+    <string name="app_name" translatable="false">MyLauncher</string>
     <string name="github" translatable="false">Github</string>
     <string name="lock_layout_description">Lock screen</string>
     <string name="all_apps">All apps</string>
