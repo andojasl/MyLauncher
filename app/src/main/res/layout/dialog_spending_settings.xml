@@ -51,6 +51,7 @@
         tools:targetApi="o" />
 
     <TextView
+        android:id="@+id/limitLabel"
         style="@style/TextSmallLight"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

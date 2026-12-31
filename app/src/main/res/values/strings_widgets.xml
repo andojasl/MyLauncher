@@ -40,6 +40,7 @@
     <string name="panel_spending_token_hint">Paste token</string>
     <string name="panel_spending_token_saved_hint">Saved. Leave empty to keep</string>
     <string name="panel_spending_limit">Daily limit</string>
+    <string name="panel_spending_limit_from_moneybudy">Daily limit, from MoneyBudy</string>
     <string name="panel_spending_save">Save</string>
     <string name="panel_spending_invalid_url">Site URL not saved: it must be an https address</string>
     <string name="panel_spending_invalid_token">Token not saved: it cannot contain spaces</string>
