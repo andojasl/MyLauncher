@@ -6,6 +6,11 @@ data class SpendingSnapshot(
     val currency: String,
     val spentTodayMinor: Long,
     val spentMonthMinor: Long,
+    /**
+     * MoneyBudy's daily limit, the income allowance's daily figure, sent once an income is set
+     * there. Null when the server did not send one, and then the typed limit is used.
+     */
+    val dailyLimitMinor: Long? = null,
 )
 
 /** The last successful response, kept in the panel's settings so it shows offline. */
@@ -66,6 +71,7 @@ object SpendingModel {
     private const val KEY_CURRENCY = "currency"
     private const val KEY_SPENT_TODAY = "spentTodayMinor"
     private const val KEY_SPENT_MONTH = "spentMonthMinor"
+    private const val KEY_DAILY_LIMIT = "dailyLimitMinor"
     private const val KEY_FETCHED_AT = "fetchedAt"
 
     private val ISO_DAY = Regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
@@ -99,15 +105,18 @@ object SpendingModel {
         else -> SpendingOutcome.Failed
     }
 
-    fun encodeCache(cache: CachedSpending): String = MiniJson.write(
-        mapOf(
+    fun encodeCache(cache: CachedSpending): String {
+        val fields = linkedMapOf<String, Any?>(
             KEY_TODAY to cache.snapshot.today,
             KEY_CURRENCY to cache.snapshot.currency,
             KEY_SPENT_TODAY to cache.snapshot.spentTodayMinor,
             KEY_SPENT_MONTH to cache.snapshot.spentMonthMinor,
             KEY_FETCHED_AT to cache.fetchedAtMillis,
-        ),
-    )
+        )
+        // Written only when present, so a cache without one reads back as before.
+        cache.snapshot.dailyLimitMinor?.let { fields[KEY_DAILY_LIMIT] = it }
+        return MiniJson.write(fields)
+    }
 
     fun decodeCache(text: String?): CachedSpending? {
         val map = (text?.let(::parseJson) as? Map<*, *>) ?: return null
@@ -116,17 +125,33 @@ object SpendingModel {
         return CachedSpending(snapshot, fetchedAt)
     }
 
-    /** Requires limitMinor > 0, which limitOrDefault guarantees. */
+    /**
+     * Requires limitMinor >= 0: limitOrDefault guarantees a typed limit above 0, and a server limit
+     * of 0 is MoneyBudy saying the fixed costs and goals take the whole income.
+     */
     fun figures(snapshot: SpendingSnapshot, limitMinor: Long): SpendingFigures {
         val spentToday = snapshot.spentTodayMinor
+        // With no limit at all, any spending fills the bar; no division by zero.
+        val fraction = if (limitMinor == 0L) {
+            if (spentToday > 0) 1.0 else 0.0
+        } else {
+            (spentToday.toDouble() / limitMinor).coerceIn(0.0, 1.0)
+        }
         return SpendingFigures(
             spentTodayMinor = spentToday,
             limitMinor = limitMinor,
             leftTodayMinor = limitMinor - spentToday,
             savedMonthMinor = dayOfMonth(snapshot.today).toLong() * limitMinor - snapshot.spentMonthMinor,
-            spentFraction = (spentToday.toDouble() / limitMinor).coerceIn(0.0, 1.0).toFloat(),
+            spentFraction = fraction.toFloat(),
         )
     }
+
+    /** MoneyBudy's daily limit when the server sent one, else the typed limit. */
+    fun effectiveLimit(snapshot: SpendingSnapshot, typedLimitMinor: Long): Long =
+        snapshot.dailyLimitMinor ?: typedLimitMinor
+
+    /** The daily limit the last response carried, for the settings field; null when it had none. */
+    fun serverLimit(cache: CachedSpending?): Long? = cache?.snapshot?.dailyLimitMinor
 
     /**
      * Locale independent on purpose: two decimals, a dot, no grouping, so the panel reads the
@@ -221,7 +246,12 @@ object SpendingModel {
             SpendingStatus.TOKEN_REJECTED -> SpendingMessage.TOKEN_REJECTED
         }
         return if (shown != null) {
-            SpendingScreen(figures(shown, limitMinor), shown.currency, error ?: SpendingMessage.NONE, error != null)
+            SpendingScreen(
+                figures(shown, effectiveLimit(shown, limitMinor)),
+                shown.currency,
+                error ?: SpendingMessage.NONE,
+                error != null,
+            )
         } else {
             SpendingScreen(null, null, error ?: SpendingMessage.LOADING, false)
         }
@@ -239,7 +269,14 @@ object SpendingModel {
         val currency = (map[KEY_CURRENCY] as? String)?.takeIf { CURRENCY.matches(it) } ?: return null
         val spentToday = amount(map[KEY_SPENT_TODAY]) ?: return null
         val spentMonth = amount(map[KEY_SPENT_MONTH]) ?: return null
-        return SpendingSnapshot(today, currency, spentToday, spentMonth)
+        // Absent or JSON null: no server limit. Present but not a whole 0..MAX: a bad body.
+        val dailyLimit = map[KEY_DAILY_LIMIT]
+        val limit = if (dailyLimit == null) {
+            null
+        } else {
+            (dailyLimit as? Long)?.takeIf { it in 0..MAX_DAILY_LIMIT_MINOR } ?: return null
+        }
+        return SpendingSnapshot(today, currency, spentToday, spentMonth, limit)
     }
 
     // MiniJson yields Long for integer literals and Double for anything with a dot or an exponent.

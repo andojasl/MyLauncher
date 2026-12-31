@@ -295,4 +295,50 @@ class SpendingTest {
         val later = SpendingModel.screen(true, cache(today = "2026-12-31"), "2026-12-30", 3000, SpendingStatus.IDLE)
         assertNull(later.figures)
     }
+
+    @Test
+    fun `parseResponse reads an optional daily limit`() {
+        assertEquals(snapshot, SpendingModel.parseResponse(body))
+        assertEquals(snapshot.copy(dailyLimitMinor = 2500), SpendingModel.parseResponse(bodyWith("dailyLimitMinor", "2500")))
+        assertEquals(snapshot.copy(dailyLimitMinor = 0), SpendingModel.parseResponse(bodyWith("dailyLimitMinor", "0")))
+        assertEquals(snapshot, SpendingModel.parseResponse(bodyWith("dailyLimitMinor", "null")))
+    }
+
+    @Test
+    fun `parseResponse rejects a bad daily limit`() {
+        listOf("-1", "25.5", "\"2500\"", (SpendingModel.MAX_DAILY_LIMIT_MINOR + 1).toString())
+            .forEach { assertNull(it, SpendingModel.parseResponse(bodyWith("dailyLimitMinor", it))) }
+    }
+
+    @Test
+    fun `cache round trips the daily limit`() {
+        val cached = CachedSpending(snapshot.copy(dailyLimitMinor = 2500), now)
+        assertEquals(cached, SpendingModel.decodeCache(SpendingModel.encodeCache(cached)))
+        assertEquals(cache(), SpendingModel.decodeCache(SpendingModel.encodeCache(cache())))
+        assertEquals(2500L, SpendingModel.serverLimit(cached))
+        assertNull(SpendingModel.serverLimit(cache()))
+        assertNull(SpendingModel.serverLimit(null))
+    }
+
+    @Test
+    fun `effectiveLimit prefers the server`() {
+        assertEquals(2500L, SpendingModel.effectiveLimit(snapshot.copy(dailyLimitMinor = 2500), 3000))
+        assertEquals(0L, SpendingModel.effectiveLimit(snapshot.copy(dailyLimitMinor = 0), 3000))
+        assertEquals(3000L, SpendingModel.effectiveLimit(snapshot, 3000))
+    }
+
+    @Test
+    fun `figures with a zero limit`() {
+        val spent = SpendingModel.figures(snapshot, 0)
+        assertEquals(-1240L, spent.leftTodayMinor)
+        assertEquals(1.0f, spent.spentFraction, 0f)
+        assertEquals(0.0f, SpendingModel.figures(snapshot.copy(spentTodayMinor = 0), 0).spentFraction, 0f)
+    }
+
+    @Test
+    fun `screen uses the server limit over the typed one`() {
+        val withServer = CachedSpending(snapshot.copy(dailyLimitMinor = 2500), now)
+        assertEquals(2500L, SpendingModel.screen(true, withServer, "2026-12-30", 3000, SpendingStatus.IDLE).figures?.limitMinor)
+        assertEquals(3000L, SpendingModel.screen(true, cache(), "2026-12-30", 3000, SpendingStatus.IDLE).figures?.limitMinor)
+    }
 }
