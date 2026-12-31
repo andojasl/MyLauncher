@@ -68,17 +68,27 @@ object SpendingPanel : Panel {
     override fun showSettings(anchor: View, current: Map<String, String>, onSave: (Map<String, String>) -> Unit) {
         val context = anchor.context
         var binding: DialogSpendingSettingsBinding? = null
+        // MoneyBudy's limit, once an income is set there, replaces the typed one and locks the field.
+        // The typed limit is kept, so it comes back if the income is cleared on the server.
+        // Only today's response: yesterday's limit belongs to figures the panel no longer shows.
+        val serverLimit = SpendingModel.serverLimit(SpendingModel.decodeCache(current[KEY_CACHE]), localToday())
         val dialog = context.createDialog(
             title = R.string.panel_spending,
             action = R.string.panel_spending_save,
-            onAction = { binding?.let { save(context, it, current, onSave) } },
+            onAction = { binding?.let { save(context, it, current, onSave, serverLimit != null) } },
         ) { container ->
             DialogSpendingSettingsBinding.inflate(LayoutInflater.from(container.context), container, false)
                 .also { binding = it }.root
         }
         binding?.apply {
             siteUrlField.setText(current[KEY_SITE_URL] ?: "")
-            limitField.setText(SpendingModel.formatAmountInput(SpendingModel.limitOrDefault(current[KEY_LIMIT])))
+            if (serverLimit != null) {
+                limitField.setText(SpendingModel.formatAmountInput(serverLimit))
+                limitField.isEnabled = false
+                limitLabel.setText(R.string.panel_spending_limit_from_moneybudy)
+            } else {
+                limitField.setText(SpendingModel.formatAmountInput(SpendingModel.limitOrDefault(current[KEY_LIMIT])))
+            }
             // The token is never prefilled or shown; an empty field keeps the stored one.
             tokenField.setHint(
                 if (current[KEY_TOKEN].isNullOrEmpty()) R.string.panel_spending_token_hint
@@ -88,12 +98,23 @@ object SpendingPanel : Panel {
         dialog.showRespectingStatusBar()
     }
 
+    /** The device's calendar day, the one the panel asks the server about. */
+    private fun localToday(): String {
+        val calendar = Calendar.getInstance()
+        return SpendingModel.isoDay(
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH) + 1,
+            calendar.get(Calendar.DAY_OF_MONTH),
+        )
+    }
+
     /** A field that does not validate keeps its previous value and adds its message. */
     private fun save(
         context: Context,
         binding: DialogSpendingSettingsBinding,
         current: Map<String, String>,
         onSave: (Map<String, String>) -> Unit,
+        limitFromServer: Boolean,
     ) {
         val messages = mutableListOf<String>()
         var result = current
@@ -109,9 +130,12 @@ object SpendingPanel : Panel {
             else messages += context.getString(R.string.panel_spending_invalid_token)
         }
 
-        val limit = SpendingModel.parseLimit(binding.limitField.text?.toString().orEmpty())
-        if (limit != null) result = result + (KEY_LIMIT to limit.toString())
-        else messages += context.getString(R.string.panel_spending_invalid_limit)
+        // A locked field shows MoneyBudy's limit, which is not the user's to save.
+        if (!limitFromServer) {
+            val limit = SpendingModel.parseLimit(binding.limitField.text?.toString().orEmpty())
+            if (limit != null) result = result + (KEY_LIMIT to limit.toString())
+            else messages += context.getString(R.string.panel_spending_invalid_limit)
+        }
 
         // Cached figures may belong to another account or deployment.
         if (result[KEY_SITE_URL] != current[KEY_SITE_URL] || result[KEY_TOKEN] != current[KEY_TOKEN])
@@ -209,14 +233,7 @@ object SpendingPanel : Panel {
         private fun configured() = !siteUrl().isNullOrEmpty() && !token().isNullOrEmpty()
         private fun limit() = SpendingModel.limitOrDefault(settings[KEY_LIMIT])
 
-        private fun deviceToday(): String {
-            val calendar = Calendar.getInstance()
-            return SpendingModel.isoDay(
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH) + 1,
-                calendar.get(Calendar.DAY_OF_MONTH),
-            )
-        }
+        private fun deviceToday(): String = localToday()
 
         private fun render() {
             val configured = configured()
