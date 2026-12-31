@@ -65,7 +65,7 @@ A panel is one class plus one line in the registry.
    - `createView(context, settings)`: build the view. Read saved values with `settings["key"]` and save changes with `settings.put("key", value)`; saves are batched.
    - Optional: `hasSettings` and `showSettings(...)` for a settings action in edit mode, and `confirmRemoval(...)` to ask before removal.
 2. Add it to `Panels.all` in `Panels.kt`.
-3. Put strings in `res/values/strings_widgets.xml`. Panels must not add permissions or network access.
+3. Put strings in `res/values/strings_widgets.xml`. Panels must not add permissions or network access. The one exception is `SpendingPanel`, which reads the user's own MoneyBudy backend over HTTPS, only while the Widgets page is showing, through the `INTERNET` permission upstream already declares for the daily wallpaper.
 
 Register any broadcast receiver in the view's `onAttachedToWindow` and unregister it in `onDetachedFromWindow`, as `DateBatteryPanel` does.
 

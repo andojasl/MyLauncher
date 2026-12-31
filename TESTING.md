@@ -46,6 +46,29 @@ Run on the GrapheneOS phone after installing the debug build (`README.md`, Build
 - [ ] Tapping a note at the bottom of a long list keeps the cursor above the keyboard while typing new lines.
 - [ ] Order, heights and note text survive force stop (Settings > Apps > MyLauncher > Force stop) and a reboot.
 
+## Widgets page: Spending panel
+
+- [ ] Add > Spending adds a row that says "Not connected. Open Edit, then Settings." with no Refresh button.
+- [ ] Edit mode Settings opens a dialog with Site URL, Token and Daily limit; the token field is masked and empty, with "Paste token".
+- [ ] Saving a URL without a scheme stores it with https://; an http:// URL is not saved and a toast says so.
+- [ ] After a valid URL and token, leaving edit mode shows "Loading", then the figures: left today, the bar, spent of limit, saved this month.
+- [ ] Reopening Settings shows "Saved. Leave empty to keep" in the token field; saving with it empty keeps the token.
+- [ ] Changing the daily limit updates the figures without a new request; a limit of 0 or text is not saved.
+- [ ] A wrong token shows "Token rejected, check Settings".
+- [ ] Spending over the limit shows "over today" and a full bar; a month below the pace shows "over this month".
+- [ ] Airplane mode, then press Refresh: the button reads "Refreshing" and is dimmed, then the figures stay with "Could not connect. Updated HH:mm".
+- [ ] Refresh stays dimmed for a minute after any request, then turns active by itself; within 15 minutes of the last request it still makes a new request.
+- [ ] Tapping the panel (not the button) opens MoneyBudy; pressing Refresh, active or dimmed, does not open it.
+- [ ] With MoneyBudy uninstalled, tapping the panel shows "MoneyBudy is not installed" and nothing else happens.
+- [ ] Long press on the panel does nothing, as on the Date and battery panel; edit mode still opens from empty space or Edit, and in edit mode neither the tap nor Refresh acts.
+- [ ] TalkBack reads the figures, announces the button as "Refresh spending", and offers "double tap to open MoneyBudy" on the panel.
+- [ ] Swiping Home and back within 15 minutes makes no new request (check `adb logcat` or the backend's logs); after 15 minutes it does.
+- [ ] No request while Home is showing after a launcher restart (the Widgets page is preloaded but not visible).
+- [ ] Changing the phone's date to tomorrow while offline hides the figures instead of showing yesterday's as today's.
+- [ ] Figures, URL, token and limit survive force stop and reboot; the cached figures show offline after a reboot on the same day.
+- [ ] Keyboard opens for each dialog field, and pasting a token works.
+- [ ] **(phone only)** Midnight with the page showing: figures disappear or refresh for the new day.
+
 ## Widgets page: app widgets
 
 - [ ] Add > App widget opens the picker, grouped by app, with labels and previews.

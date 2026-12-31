@@ -30,7 +30,15 @@ The final APK requests exactly the same permissions as upstream; the merged mani
 - From upstream's manifest: `SET_WALLPAPER`, `EXPAND_STATUS_BAR`, `QUERY_ALL_PACKAGES`, `REQUEST_DELETE_PACKAGES`, `INTERNET` (daily wallpaper only), `SET_ALARM`, `PACKAGE_USAGE_STATS`, `ACCESS_HIDDEN_PROFILES`.
 - Merged in from AndroidX WorkManager, as upstream: `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, and the app's own `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
 
-Hosting widgets uses the system consent dialog and needs no permission. The new code makes no network calls and uses no Google Play services.
+Hosting widgets uses the system consent dialog and needs no permission. The new code uses no Google Play services. Its only network calls are the Spending panel's (below); it adds no permission.
+
+## Spending panel
+
+Shows today's spending against a daily limit (default 30.00) and this month's savings against that limit, from the MoneyBudy backend: `GET /widget/spending?today=YYYY-MM-DD` on the deployment's `.convex.site` host, with `Authorization: Bearer <token>`. The token is the deployment's `WIDGET_TOKEN` Convex env var (at least 32 characters; generate it with `openssl rand -hex 32` and set it with `npx convex env set WIDGET_TOKEN ...` from `packages/backend`); the backend compares it in constant time. `WIDGET_USER_ID` must be set too, to the user id whose figures it returns: until both are set, every request gets 401, which the panel shows as "Token rejected" even with the right token. Amounts come in the currency the backend reports, which is the first live bank account's currency, else EUR; the daily limit is read in that currency.
+
+It fetches only while the Widgets page is showing: when the page becomes visible and on a date or time zone change, at most every 15 minutes, and when Refresh is pressed, which skips the 15 minutes. No request of any kind starts within a minute of the previous one. The last response is cached in the panel's settings and shown with "Updated HH:mm" when a refresh fails; a cached response for another day is never shown. Tapping the panel opens MoneyBudy (`com.moneybudy.app`), or shows a toast when it is not installed.
+
+The site URL, token and limit are panel settings in `files/widget_items.json` in plain text: private to the app, but readable with `run-as` on debug builds and included in Android backups. That was accepted because the token only reads this endpoint and is revoked by setting a new `WIDGET_TOKEN`.
 
 ## Widget apps tested (Pixel 9 API 36 emulator, google_apis image)
 
@@ -67,3 +75,4 @@ See `TESTING.md` for the full checklist; items marked "phone only" are the ones 
 - Devices below Android 12 (API 24 to 30): the older size reporting path and the picker without widget descriptions are behind version checks but were not run.
 - Rotation: phones are locked to portrait as upstream, so only tablets rotate.
 - Date panel updates at midnight and on a time zone change.
+- Spending panel against the live MoneyBudy backend (the route was not deployed when the panel was written).

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The 8dp top margin keeps the dialog's 20dp rhythm, as dialog_text_size.xml -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/TextSmallLight"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:labelFor="@id/siteUrlField"
+        android:text="@string/panel_spending_site_url" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/siteUrlField"
+        style="@style/TextSmall"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@null"
+        android:hint="@string/panel_spending_site_url_hint"
+        android:importantForAutofill="no"
+        android:inputType="textUri"
+        android:maxLines="1"
+        android:minHeight="48dp"
+        android:textColorHint="?attr/primaryColorTrans50"
+        tools:targetApi="o" />
+
+    <TextView
+        style="@style/TextSmallLight"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:labelFor="@id/tokenField"
+        android:text="@string/panel_spending_token" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/tokenField"
+        style="@style/TextSmall"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@null"
+        android:importantForAutofill="no"
+        android:inputType="textPassword"
+        android:maxLines="1"
+        android:minHeight="48dp"
+        android:textColorHint="?attr/primaryColorTrans50"
+        tools:targetApi="o" />
+
+    <TextView
+        style="@style/TextSmallLight"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:labelFor="@id/limitField"
+        android:text="@string/panel_spending_limit" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/limitField"
+        style="@style/TextSmall"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@null"
+        android:importantForAutofill="no"
+        android:inputType="numberDecimal"
+        android:maxLines="1"
+        android:minHeight="48dp"
+        android:textColorHint="?attr/primaryColorTrans50"
+        tools:targetApi="o" />
+
+</LinearLayout>
