@@ -70,7 +70,8 @@ object SpendingPanel : Panel {
         var binding: DialogSpendingSettingsBinding? = null
         // MoneyBudy's limit, once an income is set there, replaces the typed one and locks the field.
         // The typed limit is kept, so it comes back if the income is cleared on the server.
-        val serverLimit = SpendingModel.serverLimit(SpendingModel.decodeCache(current[KEY_CACHE]))
+        // Only today's response: yesterday's limit belongs to figures the panel no longer shows.
+        val serverLimit = SpendingModel.serverLimit(SpendingModel.decodeCache(current[KEY_CACHE]), localToday())
         val dialog = context.createDialog(
             title = R.string.panel_spending,
             action = R.string.panel_spending_save,
@@ -95,6 +96,16 @@ object SpendingPanel : Panel {
             )
         }
         dialog.showRespectingStatusBar()
+    }
+
+    /** The device's calendar day, the one the panel asks the server about. */
+    private fun localToday(): String {
+        val calendar = Calendar.getInstance()
+        return SpendingModel.isoDay(
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH) + 1,
+            calendar.get(Calendar.DAY_OF_MONTH),
+        )
     }
 
     /** A field that does not validate keeps its previous value and adds its message. */
@@ -222,14 +233,7 @@ object SpendingPanel : Panel {
         private fun configured() = !siteUrl().isNullOrEmpty() && !token().isNullOrEmpty()
         private fun limit() = SpendingModel.limitOrDefault(settings[KEY_LIMIT])
 
-        private fun deviceToday(): String {
-            val calendar = Calendar.getInstance()
-            return SpendingModel.isoDay(
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH) + 1,
-                calendar.get(Calendar.DAY_OF_MONTH),
-            )
-        }
+        private fun deviceToday(): String = localToday()
 
         private fun render() {
             val configured = configured()

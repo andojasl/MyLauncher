@@ -150,8 +150,12 @@ object SpendingModel {
     fun effectiveLimit(snapshot: SpendingSnapshot, typedLimitMinor: Long): Long =
         snapshot.dailyLimitMinor ?: typedLimitMinor
 
-    /** The daily limit the last response carried, for the settings field; null when it had none. */
-    fun serverLimit(cache: CachedSpending?): Long? = cache?.snapshot?.dailyLimitMinor
+    /**
+     * The daily limit the last response carried, for the settings field: null when it had none, or
+     * when the response is from another day than today, which the panel no longer shows either.
+     */
+    fun serverLimit(cache: CachedSpending?, today: String): Long? =
+        cache?.snapshot?.takeIf { it.today == today }?.dailyLimitMinor
 
     /**
      * Locale independent on purpose: two decimals, a dot, no grouping, so the panel reads the

@@ -315,9 +315,15 @@ class SpendingTest {
         val cached = CachedSpending(snapshot.copy(dailyLimitMinor = 2500), now)
         assertEquals(cached, SpendingModel.decodeCache(SpendingModel.encodeCache(cached)))
         assertEquals(cache(), SpendingModel.decodeCache(SpendingModel.encodeCache(cache())))
-        assertEquals(2500L, SpendingModel.serverLimit(cached))
-        assertNull(SpendingModel.serverLimit(cache()))
-        assertNull(SpendingModel.serverLimit(null))
+        assertEquals(2500L, SpendingModel.serverLimit(cached, "2026-12-30"))
+        assertNull(SpendingModel.serverLimit(cache(), "2026-12-30"))
+        assertNull(SpendingModel.serverLimit(null, "2026-12-30"))
+    }
+
+    @Test
+    fun `serverLimit ignores a cached response from another day`() {
+        val yesterday = CachedSpending(snapshot.copy(dailyLimitMinor = 2500), now)
+        assertNull(SpendingModel.serverLimit(yesterday, "2026-12-31"))
     }
 
     @Test
